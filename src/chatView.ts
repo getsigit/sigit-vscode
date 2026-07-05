@@ -1,3 +1,5 @@
+import { randomBytes } from "crypto";
+import * as path from "path";
 import * as vscode from "vscode";
 import { AcpClient, PermissionRequest, PermissionResponse, SessionUpdate } from "./acp/client";
 import { defaultAgentKey, listAgents, permissionMode, resolveAgent } from "./agents";
@@ -209,8 +211,13 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
   private async handlePermission(request: PermissionRequest): Promise<PermissionResponse> {
     const mode = permissionMode();
     const options = request.options ?? [];
-    const allowOption = options.find((o) => /allow|yes|approve/i.test(o.name ?? o.optionId));
-    const denyOption = options.find((o) => /deny|no|reject|cancel/i.test(o.name ?? o.optionId));
+    // Classify by the ACP `kind` field; the option *name* is agent-controlled
+    // free text ("Allow now" would otherwise match /no/), so it is only a
+    // word-bounded fallback for agents that omit `kind`.
+    const byKind = (kinds: string[]) => options.find((o) => o.kind !== undefined && kinds.includes(o.kind));
+    const byName = (re: RegExp) => options.find((o) => re.test(o.name ?? o.optionId));
+    const allowOption = byKind(["allow_once", "allow_always"]) ?? byName(/\b(allow|yes|approve)\b/i);
+    const denyOption = byKind(["reject_once", "reject_always"]) ?? byName(/\b(deny|no|reject|cancel)\b/i);
 
     if (mode === "allow" && allowOption) {
       return { outcome: { outcome: "selected", optionId: allowOption.optionId } };
@@ -256,15 +263,61 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     return `The agent wants to ${what}. Allow?`;
   }
 
-  private async readFile(params: { path: string }): Promise<string> {
+  private async readFile(params: { path: string; line?: number; limit?: number }): Promise<string> {
     const uri = this.resolveUri(params.path);
+    await this.ensureFsAccess(uri, "read");
     const bytes = await vscode.workspace.fs.readFile(uri);
-    return Buffer.from(bytes).toString("utf8");
+    let text = Buffer.from(bytes).toString("utf8");
+    const { line, limit } = params;
+    if (typeof line === "number" || typeof limit === "number") {
+      const lines = text.split("\n");
+      const start = typeof line === "number" ? Math.max(0, line - 1) : 0;
+      const end = typeof limit === "number" ? start + limit : lines.length;
+      text = lines.slice(start, end).join("\n");
+    }
+    return text;
   }
 
   private async writeFile(params: { path: string; content: string }): Promise<void> {
     const uri = this.resolveUri(params.path);
+    await this.ensureFsAccess(uri, "write");
     await vscode.workspace.fs.writeFile(uri, Buffer.from(params.content, "utf8"));
+  }
+
+  /**
+   * Confine the agent's fs/* channel to the workspace. These requests carry no
+   * ACP permission prompt of their own, so paths outside every workspace
+   * folder follow `sigit.permission.mode`: allow silently, deny outright, or
+   * ask the user.
+   */
+  private async ensureFsAccess(uri: vscode.Uri, action: "read" | "write"): Promise<void> {
+    if (this.isInWorkspace(uri)) {
+      return;
+    }
+    const mode = permissionMode();
+    if (mode === "allow") {
+      return;
+    }
+    if (mode === "prompt") {
+      const allow = "Allow";
+      const choice = await vscode.window.showWarningMessage(
+        `The agent wants to ${action} a file outside the workspace: ${uri.fsPath}`,
+        { modal: true },
+        allow
+      );
+      if (choice === allow) {
+        return;
+      }
+    }
+    throw new Error(`Access denied: ${action} outside the workspace (${uri.fsPath})`);
+  }
+
+  private isInWorkspace(uri: vscode.Uri): boolean {
+    const folders = vscode.workspace.workspaceFolders ?? [];
+    return folders.some((folder) => {
+      const rel = path.relative(folder.uri.fsPath, uri.fsPath);
+      return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
+    });
   }
 
   private resolveUri(p: string): vscode.Uri {
@@ -392,10 +445,5 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
 }
 
 function getNonce(): string {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-  let text = "";
-  for (let i = 0; i < 32; i++) {
-    text += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return text;
+  return randomBytes(16).toString("hex");
 }
