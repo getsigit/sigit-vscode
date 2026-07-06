@@ -39,6 +39,16 @@
   ],
   "main": "./dist/extension.js",
   "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "siGit spawns agent processes that can read and modify workspace files, so it requires a trusted workspace."
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "siGit spawns local agent processes and needs a local file system."
+    }
+  },
   "contributes": {
     "commands": [
       {
@@ -141,16 +151,19 @@
       "properties": {
         "sigit.agent.default": {
           "type": "string",
+          "scope": "machine",
           "default": "sigit",
           "markdownDescription": "Key of the agent to use by default, looked up in `#sigit.agents#`. Defaults to the on-device `sigit` binary."
         },
         "sigit.registry.url": {
           "type": "string",
+          "scope": "machine",
           "default": "https://cdn.agentclientprotocol.com/registry/v1/latest/registry.json",
           "markdownDescription": "URL of the [Agent Client Protocol registry](https://github.com/agentclientprotocol/registry) catalog used by **siGit: Browse Agent Registry**. Installing an agent only registers a launch command in `#sigit.agents#` (via `npx`/`uvx`, or a binary you place on your PATH); siGit never downloads or runs agent binaries on your behalf."
         },
         "sigit.agents": {
           "type": "object",
+          "scope": "machine",
           "markdownDescription": "Registry of ACP agents that siGit Code can spawn. Each entry maps a key to an agent definition. The on-device `sigit` agent is the local-first default; add other ACP-compatible agents here.",
           "default": {
             "sigit": {
@@ -193,6 +206,7 @@
         },
         "sigit.permission.mode": {
           "type": "string",
+          "scope": "machine",
           "enum": [
             "prompt",
             "allow",
