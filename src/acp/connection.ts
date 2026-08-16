@@ -61,12 +61,19 @@ export class Connection extends EventEmitter {
   private nextId = 1;
   private disposed = false;
 
+  /** Cap on buffered bytes awaiting a newline, so a misbehaving agent can't grow memory unboundedly. */
+  private static readonly MAX_BUFFER_LENGTH = 16 * 1024 * 1024;
+
   constructor(readable: Readable, writable: Writable) {
     super();
     this.writable = writable;
     readable.on("data", (chunk: Buffer | string) => this.onData(chunk.toString()));
     readable.on("error", (err) => this.emit("error", err));
-    readable.on("close", () => this.emit("close"));
+    readable.on("close", () => {
+      // The agent is gone; unblock every in-flight request instead of hanging.
+      this.failPending(new Error("Agent closed the connection"));
+      this.emit("close");
+    });
   }
 
   /** Send a request and resolve with its result (or reject on error). */
@@ -109,14 +116,17 @@ export class Connection extends EventEmitter {
       return;
     }
     this.disposed = true;
-    const err = new Error("Connection disposed");
+    this.failPending(new Error("Connection disposed"));
+    this.requestHandlers.clear();
+    this.notificationHandlers.clear();
+    this.removeAllListeners();
+  }
+
+  private failPending(err: Error): void {
     for (const { reject } of this.pending.values()) {
       reject(err);
     }
     this.pending.clear();
-    this.requestHandlers.clear();
-    this.notificationHandlers.clear();
-    this.removeAllListeners();
   }
 
   private send(message: JsonValue | JsonRpcRequest | JsonRpcNotification | JsonRpcResponse): void {
@@ -129,6 +139,14 @@ export class Connection extends EventEmitter {
 
   private onData(text: string): void {
     this.buffer += text;
+    if (this.buffer.length > Connection.MAX_BUFFER_LENGTH && !this.buffer.includes("\n")) {
+      this.buffer = "";
+      this.emit(
+        "error",
+        new Error(`Agent sent more than ${Connection.MAX_BUFFER_LENGTH} bytes without a newline; discarding`)
+      );
+      return;
+    }
     let newlineIndex: number;
     while ((newlineIndex = this.buffer.indexOf("\n")) !== -1) {
       const line = this.buffer.slice(0, newlineIndex).trim();
@@ -145,7 +163,8 @@ export class Connection extends EventEmitter {
     try {
       message = JSON.parse(line);
     } catch (err) {
-      this.emit("error", new Error(`Failed to parse message: ${line}`));
+      // Truncate: the line is agent output and can be arbitrarily large.
+      this.emit("error", new Error(`Failed to parse message: ${line.slice(0, 256)}`));
       return;
     }
 

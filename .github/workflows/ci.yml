@@ -38,3 +38,6 @@ jobs:
 
       - name: Webview test (tool-call rendering)
         run: pnpm run test:webview
+
+      - name: Registry test (catalog parsing)
+        run: pnpm run test:registry
