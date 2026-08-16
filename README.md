@@ -154,6 +154,10 @@ tab with **publish** left unchecked. It uploads the `.vsix` as a build artifact.
 
 [MIT](./LICENSE)
 
+## Distribution
+
+[Splitfire AB](https://5mb.app).
+
 ## Copyright
 
-© 2026 [Splitfire AB](https://5mb.app) ([siGit Code & Deploy](https://sigit.si)).
+© 2026 PT Sigit Mitra Bangun ([siGit Code & Deploy](https://sigit.si)).
