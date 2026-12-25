@@ -10,7 +10,7 @@ export class AgentNotFoundError extends Error {
   constructor(readonly command: string) {
     super(
       `Could not find the "${command}" executable. Install the agent from ` +
-        `https://code.sigit.si and make sure it is on your PATH, or set an ` +
+        `https://sigitcode.com and make sure it is on your PATH, or set an ` +
         `absolute "command" path in the "sigit.agents" setting.`
     );
     this.name = "AgentNotFoundError";

@@ -2,7 +2,7 @@
   "name": "sigit-code",
   "displayName": "siGit Code — On-device AI Coding Agent",
   "description": "Local-first AI coding agent for VS Code. Runs the on-device sigit agent, and other ACP-compatible agents, over stdio.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "publisher": "getsigit",
   "license": "MIT",
   "packageManager": "pnpm@10.33.0",
@@ -42,55 +42,55 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": false,
-      "description": "siGit spawns agent processes that can read and modify workspace files, so it requires a trusted workspace."
+      "description": "siGit Code spawns agent processes that can read and modify workspace files, so it requires a trusted workspace."
     },
     "virtualWorkspaces": {
       "supported": false,
-      "description": "siGit spawns local agent processes and needs a local file system."
+      "description": "siGit Code spawns local agent processes and needs a local file system."
     }
   },
   "contributes": {
     "commands": [
       {
         "command": "sigit.openChat",
-        "title": "siGit: Open Chat",
-        "category": "siGit",
+        "title": "Open Chat",
+        "category": "siGit Code",
         "icon": "$(comment-discussion)"
       },
       {
         "command": "sigit.newSession",
-        "title": "siGit: New Session",
-        "category": "siGit",
+        "title": "New Session",
+        "category": "siGit Code",
         "icon": "$(add)"
       },
       {
         "command": "sigit.selectAgent",
-        "title": "siGit: Select Agent",
-        "category": "siGit",
+        "title": "Select Agent",
+        "category": "siGit Code",
         "icon": "$(server-process)"
       },
       {
         "command": "sigit.restartAgent",
-        "title": "siGit: Restart Agent",
-        "category": "siGit",
+        "title": "Restart Agent",
+        "category": "siGit Code",
         "icon": "$(debug-restart)"
       },
       {
         "command": "sigit.browseRegistry",
-        "title": "siGit: Browse Agent Registry",
-        "category": "siGit",
+        "title": "Browse Agent Registry",
+        "category": "siGit Code",
         "icon": "$(cloud-download)"
       },
       {
         "command": "sigit.refreshRegistry",
-        "title": "siGit: Refresh Agent Registry",
-        "category": "siGit",
+        "title": "Refresh Agent Registry",
+        "category": "siGit Code",
         "icon": "$(refresh)"
       },
       {
         "command": "sigit.removeAgent",
-        "title": "siGit: Remove Agent",
-        "category": "siGit",
+        "title": "Remove Agent",
+        "category": "siGit Code",
         "icon": "$(trash)"
       }
     ],
@@ -159,7 +159,7 @@
           "type": "string",
           "scope": "machine",
           "default": "https://cdn.agentclientprotocol.com/registry/v1/latest/registry.json",
-          "markdownDescription": "URL of the [Agent Client Protocol registry](https://github.com/agentclientprotocol/registry) catalog used by **siGit: Browse Agent Registry**. Installing an agent only registers a launch command in `#sigit.agents#` (via `npx`/`uvx`, or a binary you place on your PATH); siGit never downloads or runs agent binaries on your behalf."
+          "markdownDescription": "URL of the [Agent Client Protocol registry](https://github.com/agentclientprotocol/registry) catalog used by **siGit Code: Browse Agent Registry**. Installing an agent only registers a launch command in `#sigit.agents#` (via `npx`/`uvx`, or a binary you place on your PATH); siGit never downloads or runs agent binaries on your behalf."
         },
         "sigit.agents": {
           "type": "object",
@@ -167,7 +167,7 @@
           "markdownDescription": "Registry of ACP agents that siGit Code can spawn. Each entry maps a key to an agent definition. The on-device `sigit` agent is the local-first default; add other ACP-compatible agents here.",
           "default": {
             "sigit": {
-              "name": "siGit (on-device)",
+              "name": "siGit Code (on-device)",
               "command": "sigit",
               "args": [],
               "env": {}
