@@ -15,7 +15,7 @@ ACP-compatible agent, extend `sigit.agents` in your `settings.json`:
 {
   "sigit.agents": {
     "sigit": {
-      "name": "siGit (on-device)",
+      "name": "siGit Code (on-device)",
       "command": "sigit",
       "args": [],
       "env": {}
@@ -37,4 +37,4 @@ ACP-compatible agent, extend `sigit.agents` in your `settings.json`:
 }
 ```
 
-Then run **`siGit: Select Agent`** to switch between them.
+Then run **`siGit Code: Select Agent`** to switch between them.
