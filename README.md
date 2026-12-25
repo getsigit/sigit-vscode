@@ -1,163 +1,42 @@
-# siGit Code: on-device AI coding agent
+<p align="center">
+  <img src="media/icon.png" alt="siGit Code" width="96">
+</p>
 
-[![VS Code Marketplace](https://vsmarketplacebadges.dev/version-short/getsigit.sigit-code.svg)](https://marketplace.visualstudio.com/items?itemName=getsigit.sigit-code)
-[![Open VSX](https://img.shields.io/open-vsx/v/getsigit/sigit-code)](https://open-vsx.org/extension/getsigit/sigit-code)
+<h1 align="center">siGit Code for VS Code</h1>
 
-Your code never has to leave your machine. siGit Code is a local-first AI
-coding agent for VS Code. It runs the on-device [`sigit`](https://github.com/getsigit/sigit)
-agent, a quantized (GGUF) model that runs entirely on your hardware and works
-offline, and brings it into the editor as a chat interface.
+<p align="center"><strong>The coding agent that runs where your code lives.</strong></p>
 
-The default agent needs no API keys and makes no cloud round-trips. The model
-lives on your device, and so does your code.
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=getsigit.sigit-code"><img src="https://vsmarketplacebadges.dev/version-short/getsigit.sigit-code.svg" alt="VS Code Marketplace"></a>
+  <a href="https://open-vsx.org/extension/getsigit/sigit-code"><img src="https://img.shields.io/open-vsx/v/getsigit/sigit-code?style=flat-square&labelColor=17211D&color=235843" alt="Open VSX"></a>
+  <a href="https://github.com/getsigit/sigit-vscode/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/getsigit/sigit-vscode/ci.yml?style=flat-square&labelColor=17211D&label=ci" alt="CI"></a>
+  <a href="https://sigitcode.com/"><img src="https://img.shields.io/badge/sigitcode.com-235843?style=flat-square&labelColor=17211D" alt="Website"></a>
+  <a href="https://github.com/getsigit/sigit-vscode/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-235843?style=flat-square&labelColor=17211D" alt="License"></a>
+</p>
 
-siGit Code also speaks the open [Agent Client
-Protocol](https://agentclientprotocol.com) (ACP), so it can drive other
-ACP-compatible agents over stdio. The on-device agent is still the point.
+This extension puts a chat view for [siGit Code](https://github.com/getsigit/sigit) in VS Code. It starts the `sigit` agent over the [Agent Client Protocol](https://agentclientprotocol.com) (ACP). By default the model runs on your device, works offline and needs no API key, so your prompts and code stay on your machine. You can also add other ACP agents. The hosted, paid side is [siGit Code Cloud](https://code.sigit.si).
 
-siGit Code's home is [code.sigit.si](https://code.sigit.si), where you can also
-find the hosted version (siGit Code Cloud). [sigit.si](https://sigit.si) is Git
-hosting built for AI workflows.
+## Install
 
-## Why local-first
+1. Install the `sigit` agent and check that `sigit` runs in your terminal. For example, `npm install -g @getsigit/sigit`. Other ways are in the [install guide](https://github.com/getsigit/sigit/blob/main/docs/install.md).
+2. Install the extension from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=getsigit.sigit-code) or [Open VSX](https://open-vsx.org/extension/getsigit/sigit-code). It needs VS Code 1.90 or later.
 
-- Your prompts and file contents stay on your machine.
-- It works offline, including on a plane or behind an air gap.
-- No per-token billing, so you can run it as much as your hardware allows.
-- You choose the model and the weights, and they do not change underneath you.
+## Use it
 
-ACP and multi-agent support are there for when you need a hosted agent. They are
-not the headline.
+Click the **siGit Code** icon in the Activity Bar, type a prompt and press **Enter**. The agent works in your workspace folder and streams its reply. Commands are listed in [usage](docs/usage.md).
 
-## Requirements
+## Docs
 
-- VS Code `^1.90.0`
-- The `sigit` binary on your `PATH`.
-  Install it from [github.com/getsigit/sigit](https://github.com/getsigit/sigit).
+[Usage](docs/usage.md), [configuration](docs/configuration.md), [development](docs/development.md), [releasing](docs/releasing.md). The index is [docs/README.md](docs/README.md).
 
-> siGit Code only *spawns* the `sigit` binary over ACP, so it has no build-time
-> dependency on the agent. Install the agent separately.
+## Contributing
 
-## Getting started
-
-1. Install the `sigit` agent (see [github.com/getsigit/sigit](https://github.com/getsigit/sigit)) and
-   confirm `sigit` runs from your terminal.
-2. Install this extension from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=getsigit.sigit-code).
-3. Click the **siGit Code** icon in the Activity Bar to open the chat view.
-4. Type a prompt and press **Enter**. The extension spawns the agent, opens a
-   session in your workspace folder, and streams the response.
-
-Commands (Command Palette):
-
-| Command | Description |
-| --- | --- |
-| `siGit: Open Chat` | Reveal the chat view. |
-| `siGit: New Session` | Start a fresh session with the active agent. |
-| `siGit: Select Agent` | Pick a configured agent (or browse the registry) and switch to it. |
-| `siGit: Restart Agent` | Restart the active agent process. |
-| `siGit: Browse Agent Registry` | Fetch the ACP registry, install an agent, and optionally use or default to it. |
-| `siGit: Refresh Agent Registry` | Force a fresh fetch of the registry catalog. |
-| `siGit: Remove Agent` | Unregister an installed agent from `sigit.agents`. |
-
-The chat view's title bar also surfaces **New Session** and **Select Agent** inline,
-with the registry commands (Browse / Refresh / Remove) and **Restart Agent** in the
-`⋯` overflow menu.
-
-## Configuration
-
-| Setting | Type | Default | Description |
-| --- | --- | --- | --- |
-| `sigit.agent.default` | string | `"sigit"` | Key of the agent used by default, looked up in `sigit.agents`. |
-| `sigit.agents` | object | on-device `sigit` | Registry of ACP agents (`{ name, command, args, env }`). |
-| `sigit.permission.mode` | enum | `"prompt"` | `prompt`, `allow`, or `deny` for agent-requested actions. |
-
-### Add another ACP agent
-
-The default registry contains only the on-device agent. To add another
-ACP-compatible agent, extend `sigit.agents` in your `settings.json`:
-
-```jsonc
-{
-  "sigit.agents": {
-    "sigit": {
-      "name": "siGit (on-device)",
-      "command": "sigit",
-      "args": [],
-      "env": {}
-    },
-    "claude-code": {
-      "name": "Claude Code (ACP)",
-      "command": "claude-code-acp",
-      "args": [],
-      "env": {}
-    },
-    "gemini": {
-      "name": "Gemini CLI (ACP)",
-      "command": "gemini",
-      "args": ["--experimental-acp"],
-      "env": {}
-    }
-  },
-  "sigit.agent.default": "sigit"
-}
-```
-
-Then run **`siGit: Select Agent`** to switch between them.
-
-## Development
-
-This project uses [pnpm](https://pnpm.io).
-
-```bash
-pnpm install
-pnpm run watch       # esbuild in watch mode
-# Press F5 to launch the Extension Development Host
-```
-
-Other scripts:
-
-```bash
-pnpm run compile     # tsc --noEmit type check
-pnpm run lint        # eslint
-pnpm run build       # production bundle (esbuild)
-pnpm run test:smoke  # ACP round-trip against a mock agent
-pnpm run package     # vsce package (.vsix)
-```
-
-## Releasing
-
-Publishing is automated by [`.github/workflows/publish.yml`](.github/workflows/publish.yml).
-It runs the test suite, packages one `.vsix`, and publishes that same file to the
-VS Code Marketplace (`vsce`) and Open VSX (`ovsx`).
-
-One-time setup, stored as repository secrets:
-
-- `VSCE_PAT`: an Azure DevOps personal access token for the `getsigit`
-  Marketplace publisher (Marketplace > Manage scope).
-- `OVSX_PAT`: an access token for the `getsigit` namespace on
-  [open-vsx.org](https://open-vsx.org). The workflow creates the namespace on
-  first publish if it does not exist.
-
-To cut a release:
-
-1. Bump `version` in `package.json` and add a `CHANGELOG.md` entry.
-2. Push to `main`, then create a GitHub Release whose tag is `v<version>` (for
-   example `v1.0.1`). The workflow checks the tag against `package.json` and
-   fails on a mismatch.
-3. The release publishes to both registries and attaches the `.vsix` to the
-   GitHub Release.
-
-To test packaging without publishing, run the workflow manually from the Actions
-tab with **publish** left unchecked. It uploads the `.vsix` as a build artifact.
+Issues and pull requests are welcome. Open one against `development`.
 
 ## License
 
 [MIT](./LICENSE)
 
-## Distribution
-
-[Splitfire AB](https://5mb.app).
-
 ## Copyright
 
-© 2026 PT Sigit Mitra Bangun ([siGit Code & Deploy](https://sigit.si)).
+© 2026 siGit Code & Deploy.
