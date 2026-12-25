@@ -147,7 +147,7 @@ async function removeAgent(provider: ChatViewProvider): Promise<void> {
   const removable = listAgents().filter((agent) => agent.key !== FALLBACK_AGENT_KEY);
   if (removable.length === 0) {
     void vscode.window.showInformationMessage(
-      "No removable agents — only the on-device siGit agent is registered."
+      "No removable agents — only the on-device siGit Code agent is registered."
     );
     return;
   }

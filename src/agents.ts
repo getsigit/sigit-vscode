@@ -18,7 +18,7 @@ export type PermissionMode = "prompt" | "allow" | "deny";
 
 const FALLBACK_AGENT: AgentDefinition = {
   key: "sigit",
-  name: "siGit (on-device)",
+  name: "siGit Code (on-device)",
   command: "sigit",
   args: [],
   env: {}

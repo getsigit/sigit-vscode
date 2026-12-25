@@ -379,7 +379,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     if (notFound) {
       const message =
         `Couldn't launch the "${command}" agent — the executable wasn't found. ` +
-        `Install it from code.sigit.si and ensure it's on your PATH, or set an ` +
+        `Install it from sigitcode.com and ensure it's on your PATH, or set an ` +
         `absolute path in the "sigit.agents" setting.`;
       this.postError(message);
       void this.offerAgentSetup(message);
@@ -395,7 +395,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     if (choice === openSettings) {
       await vscode.commands.executeCommand("workbench.action.openSettings", "sigit.agents");
     } else if (choice === installGuide) {
-      await vscode.env.openExternal(vscode.Uri.parse("https://code.sigit.si"));
+      await vscode.env.openExternal(vscode.Uri.parse("https://sigitcode.com/"));
     }
   }
 
@@ -430,7 +430,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
   <meta http-equiv="Content-Security-Policy" content="${csp}" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link href="${styleUri}" rel="stylesheet" />
-  <title>siGit Chat</title>
+  <title>siGit Code Chat</title>
 </head>
 <body>
   <header class="brand">
