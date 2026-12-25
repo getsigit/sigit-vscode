@@ -15,9 +15,9 @@ siGit Code also speaks the open [Agent Client
 Protocol](https://agentclientprotocol.com) (ACP), so it can drive other
 ACP-compatible agents over stdio. The on-device agent is still the point.
 
-siGit Code's home is [code.sigit.si](https://code.sigit.si), where you can also
-find the hosted version (siGit Code Cloud). [sigit.si](https://sigit.si) is Git
-hosting built for AI workflows.
+siGit Code's home is [sigitcode.com](https://sigitcode.com/). The hosted version,
+siGit Code Cloud, is at [code.sigit.si](https://code.sigit.si), and
+[siGit Si](https://sigit.si) is Git hosting built for AI workflows.
 
 ## Why local-first
 
